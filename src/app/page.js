@@ -6,6 +6,8 @@ import {
   Gift,
   Heart,
   Sparkles,
+  Shirt,
+  Palette,
 } from "lucide-react";
 import GiftGenerator from "@/components/GiftGenerator";
 
@@ -47,6 +49,9 @@ export default function Home() {
           </Link>
           <Link href="#features" className="transition hover:text-[#c34b3c]">
             Why MerryMade
+          </Link>
+          <Link href="#sweater-designer" className="transition hover:text-[#c34b3c]">
+            Sweater Designer
           </Link>
         </nav>
 
@@ -163,6 +168,147 @@ export default function Home() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Christmas Sweater Designer */}
+      <section
+        id="sweater-designer"
+        className="overflow-hidden bg-[#faf8f1] px-6 py-20 lg:px-10"
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-12 rounded-[2rem] border border-[#e8e3d5] bg-white p-7 shadow-sm md:grid-cols-2 md:p-12">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#edf1e8] px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#245b3c]">
+              <Sparkles size={14} />
+              MerryMade Creative Studio
+            </span>
+
+            <h2 className="mt-6 max-w-lg font-serif text-4xl leading-tight text-[#183b2b] sm:text-5xl">
+              Your Christmas sweater.
+              <span className="block italic text-[#c34b3c]">
+                Your rules.
+              </span>
+            </h2>
+
+            <p className="mt-5 max-w-lg text-sm leading-7 text-[#718074] sm:text-base">
+              Why settle for an ordinary Christmas sweater? Create
+              your own festive masterpiece. Pick colours, add funny
+              messages, decorate with Christmas stickers and download
+              your unique design.
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-[#53665a]">
+              <span className="flex items-center gap-2 rounded-full bg-[#faf8f1] px-4 py-2">
+                <Palette size={15} />
+                Custom colours
+              </span>
+
+              <span className="flex items-center gap-2 rounded-full bg-[#faf8f1] px-4 py-2">
+                <Sparkles size={15} />
+                Festive stickers
+              </span>
+
+              <span className="flex items-center gap-2 rounded-full bg-[#faf8f1] px-4 py-2">
+                <Shirt size={15} />
+                Your own message
+              </span>
+            </div>
+
+            <Link
+              href="/sweater-designer"
+              className="group mt-9 inline-flex items-center gap-3 rounded-full bg-[#183b2b] px-7 py-4 font-semibold text-white shadow-lg shadow-[#183b2b]/10 transition hover:-translate-y-1 hover:bg-[#28553d]"
+            >
+              Design your sweater
+              <ArrowRight
+                size={18}
+                className="transition group-hover:translate-x-1"
+              />
+            </Link>
+          </div>
+
+          {/* Sweater preview */}
+          <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-3xl bg-[#edf1e8] p-6">
+            <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#dce8d8]" />
+            <div className="absolute -bottom-16 -left-12 h-52 w-52 rounded-full bg-[#e8d9c7]" />
+
+            <div className="relative z-10 text-center">
+              <div className="mb-4 flex justify-center gap-4 text-3xl">
+                <span>⭐</span>
+                <span>❄️</span>
+                <span>🎄</span>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[320px]">
+                <Image
+                  src="/merrymade-christmas-hero.png"
+                  alt="Festive Christmas inspiration"
+                  width={500}
+                  height={500}
+                  className="hidden"
+                />
+
+                <svg
+                  viewBox="0 0 500 500"
+                  className="w-full drop-shadow-xl"
+                  role="img"
+                  aria-label="Illustration of a decorated red Christmas sweater"
+                >
+                  <path
+                    d="M175 100 Q150 108 125 120 L45 245 Q75 280 110 290 L155 220 L155 405 Q250 435 345 405 L345 220 L390 290 Q425 280 455 245 L375 120 Q350 108 325 100 Q300 145 250 145 Q200 145 175 100 Z"
+                    fill="#b83232"
+                    stroke="#183b2b"
+                    strokeWidth="5"
+                    strokeLinejoin="round"
+                  />
+
+                  <path
+                    d="M175 100 Q250 172 325 100 Q315 150 250 160 Q185 150 175 100 Z"
+                    fill="#183b2b"
+                    stroke="#f5e7c2"
+                    strokeWidth="5"
+                  />
+
+                  <path
+                    d="M125 160 H375 V205 H125 Z"
+                    fill="#183b2b"
+                  />
+
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <path
+                      key={i}
+                      d={`M${145 + i * 35} 166 l9 12 -9 12 -9 -12 Z`}
+                      fill="#f5e7c2"
+                    />
+                  ))}
+
+                  <text
+                    x="250"
+                    y="280"
+                    fill="white"
+                    fontSize="30"
+                    fontWeight="900"
+                    textAnchor="middle"
+                    fontFamily="Arial, sans-serif"
+                  >
+                    HO HO HO!
+                  </text>
+
+                  <text x="250" y="340" fontSize="38" textAnchor="middle">
+                    🎄 ❄️ 🎁
+                  </text>
+
+                  <path
+                    d="M155 390 H345 V425 H155 Z"
+                    fill="#183b2b"
+                  />
+                </svg>
+              </div>
+
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-[#53665a]">
+                Made by you. Worn with joy.
+              </p>
+            </div>
           </div>
         </div>
       </section>
