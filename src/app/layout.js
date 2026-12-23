@@ -13,9 +13,33 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Christmas Gift Generator | Find the Perfect Gift",
+  metadataBase: new URL("https://your-domain.vercel.app"),
+  title: "MerryMade | Find the Perfect Christmas Gift",
   description:
-    "Make Christmas gifting magical. Discover thoughtful and creative gift ideas for everyone on your list.",
+    "Make Christmas gifting magical with MerryMade. Discover thoughtful, AI-powered Christmas gift recommendations tailored to your loved ones and your budget.",
+  applicationName: "MerryMade",
+  openGraph: {
+    title: "MerryMade | Find the Perfect Christmas Gift",
+    description:
+      "Discover thoughtful Christmas gifts with your personal AI gift assistant.",
+    siteName: "MerryMade",
+    type: "website",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "MerryMade Christmas Gift Generator",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MerryMade | Find the Perfect Christmas Gift",
+    description:
+      "Find thoughtful Christmas gifts with MerryMade.",
+    images: ["/opengraph-image.png"],
+  },
 };
 
 export default function RootLayout({ children }) {

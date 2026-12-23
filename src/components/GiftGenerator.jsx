@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   Gift,
@@ -26,6 +26,13 @@ const giftIdeas = [
   { name: "Cozy Gift Hamper", image: "/gifts/cozy-gift-hamper.jpg" },
 ];
 
+const loadingMessages = [
+  "Finding thoughtful gift ideas...",
+  "Matching gifts to their interests...",
+  "Looking for something special...",
+  "Keeping your budget in mind...",
+  "Preparing your Christmas surprises...",
+];
 
 function getGiftImage(giftName) {
   const name = giftName.toLowerCase();
@@ -52,32 +59,132 @@ function getGiftImage(giftName) {
       image: "/gifts/power-bank.jpg",
     },
     {
-      keywords: [
-        "rgbic",
-        "ambient light",
-        "light bars",
-        "desktop light",
-        "led light bars",
-      ],
+      keywords: ["rgbic", "ambient light", "light bars", "desktop light", "led light bars"],
       image: "/gifts/ambient-light-bars.jpg",
     },
     {
-      keywords: [
-        "royal kludge",
-        "rk61",
-        "mechanical keyboard",
-        "wireless keyboard",
-      ],
+      keywords: ["royal kludge", "rk61", "mechanical keyboard", "wireless keyboard"],
       image: "/gifts/royal-kludge-rk61.jpg",
     },
     {
-      keywords: [
-        "oversized hoodie",
-        "streetwear hoodie",
-        "designer hoodie",
-        "hoodie",
-      ],
+      keywords: ["oversized hoodie", "streetwear hoodie", "designer hoodie", "hoodie"],
       image: "/gifts/oversized-streetwear-hoodie.jpg",
+    },
+    {
+      keywords: ["crossbody bag", "shoulder bag", "handbag", "sling bag"],
+      image: "/gifts/crossbody-bag.jpg",
+    },
+    {
+      keywords: ["silk scarf", "scarf set", "satin scarf"],
+      image: "/gifts/silk-scarf-set.jpg",
+    },
+    {
+      keywords: ["sneakers", "chunky sneakers", "platform sneakers"],
+      image: "/gifts/platform-sneakers.jpg",
+    },
+    {
+      keywords: ["sunglasses", "acetate sunglasses", "retro sunglasses"],
+      image: "/gifts/acetate-sunglasses.jpg",
+    },
+    {
+      keywords: ["lounge set", "knit lounge set", "two-piece lounge"],
+      image: "/gifts/knit-lounge-set.jpg",
+    },
+    {
+      keywords: ["gold jewellery", "jewelry set", "jewellery set"],
+      image: "/gifts/gold-jewellery-set.jpg",
+    },
+    {
+      keywords: ["skincare", "skin care set", "beauty skincare"],
+      image: "/gifts/skincare-gift-set.jpg",
+    },
+    {
+      keywords: ["makeup", "cosmetics", "makeup kit"],
+      image: "/gifts/makeup-gift-box.jpg",
+    },
+    {
+      keywords: ["designer handbag", "handbag", "purse"],
+      image: "/gifts/designer-handbag.jpg",
+    },
+    {
+      keywords: ["wristwatch", "women's watch", "ladies watch"],
+      image: "/gifts/womens-wristwatch.jpg",
+    },
+    {
+      keywords: ["perfume set", "fragrance set", "perfume gift"],
+      image: "/gifts/perfume-gift-set.jpg",
+    },
+    {
+      keywords: ["elegant necklace", "pendant necklace", "gold necklace"],
+      image: "/gifts/elegant-necklace.jpg",
+    },
+    {
+      keywords: ["spa hamper", "self-care hamper", "pamper set"],
+      image: "/gifts/spa-self-care-hamper.jpg",
+    },
+    {
+      keywords: ["leather wallet", "men's wallet", "bifold wallet"],
+      image: "/gifts/leather-wallet.jpg",
+    },
+    {
+      keywords: ["men's wristwatch", "men's watch", "chronograph watch"],
+      image: "/gifts/mens-wristwatch.jpg",
+    },
+    {
+      keywords: ["grooming kit", "beard kit", "shaving kit"],
+      image: "/gifts/mens-grooming-kit.jpg",
+    },
+    {
+      keywords: ["leather belt", "belt set", "men's belt"],
+      image: "/gifts/leather-belt-set.jpg",
+    },
+    {
+      keywords: ["wireless earbuds", "bluetooth earbuds", "earbuds"],
+      image: "/gifts/wireless-earbuds.jpg",
+    },
+    {
+      keywords: ["mini projector", "portable projector", "projector"],
+      image: "/gifts/mini-projector.jpg",
+    },
+    {
+      keywords: ["men's sneakers", "casual sneakers", "men's shoes"],
+      image: "/gifts/mens-casual-sneakers.jpg",
+    },
+    {
+      keywords: ["personalised flask", "vacuum flask", "tumbler", "travel mug"],
+      image: "/gifts/personalised-flask.jpg",
+    },
+    {
+      keywords: ["building blocks", "construction blocks", "building bricks"],
+      image: "/gifts/building-blocks.jpg",
+    },
+    {
+      keywords: ["remote control car", "rc car", "remote-controlled car"],
+      image: "/gifts/remote-control-car.jpg",
+    },
+    {
+      keywords: ["fashion doll", "doll", "doll set"],
+      image: "/gifts/fashion-doll.jpg",
+    },
+    {
+      keywords: ["teddy bear", "plush bear", "stuffed bear"],
+      image: "/gifts/teddy-bear.jpg",
+    },
+    {
+      keywords: ["kids tablet", "educational tablet", "learning tablet"],
+      image: "/gifts/kids-tablet.jpg",
+    },
+    {
+      keywords: ["art set", "colouring set", "coloring set", "painting kit"],
+      image: "/gifts/kids-art-set.jpg",
+    },
+    {
+      keywords: ["kids bicycle", "children's bicycle", "children's bike"],
+      image: "/gifts/kids-bicycle.jpg",
+    },
+    {
+      keywords: ["musical toy", "interactive toy", "musical learning toy"],
+      image: "/gifts/musical-learning-toy.jpg",
     },
   ];
 
@@ -85,9 +192,7 @@ function getGiftImage(giftName) {
     item.keywords.some((keyword) => name.includes(keyword))
   );
 
-  if (category) {
-    return category.image;
-  }
+  if (category) return category.image;
 
   const gift = giftIdeas.find(
     (item) =>
@@ -111,6 +216,22 @@ export default function GiftGenerator() {
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setLoadingMessageIndex(0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setLoadingMessageIndex(
+        (previous) => (previous + 1) % loadingMessages.length
+      );
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [isLoading]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -128,8 +249,10 @@ export default function GiftGenerator() {
     setError("");
     setRecommendations([]);
     setSubmitted(false);
+    setLoadingMessageIndex(0);
 
     try {
+      // Step 1: Generate gift recommendations with Gemini.
       const response = await fetch("/api/generate-gifts", {
         method: "POST",
         headers: {
@@ -153,15 +276,68 @@ export default function GiftGenerator() {
         throw new Error("No gift recommendations were generated.");
       }
 
+      // Step 2: Match recommendations with local images first.
       const results = data.recommendations.map((gift) => ({
         ...gift,
         image: getGiftImage(gift.name),
+        photographer: null,
+        photographerUrl: null,
+        unsplashUrl: null,
       }));
 
+      // Step 3: Identify gifts that need images from Unsplash.
+      const giftsNeedingImages = results
+        .map((gift, index) => ({ gift, index }))
+        .filter(
+          ({ gift }) =>
+            gift.image === "/gifts/personalised-gift-box.jpg"
+        );
+
+      // Step 4: Search Unsplash only when a local image is unavailable.
+      if (giftsNeedingImages.length > 0) {
+        try {
+          const imageResponse = await fetch("/api/gift-images", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              gifts: giftsNeedingImages.map(({ gift }) => ({
+                name: gift.name,
+              })),
+            }),
+          });
+
+          if (imageResponse.ok) {
+            const imageData = await imageResponse.json();
+
+            giftsNeedingImages.forEach(({ index }, imageIndex) => {
+              const photo = imageData.images?.[imageIndex];
+
+              if (photo?.image) {
+                results[index] = {
+                  ...results[index],
+                  image: photo.image,
+                  photographer: photo.photographer,
+                  photographerUrl: photo.photographerUrl,
+                  unsplashUrl: photo.unsplashUrl,
+                };
+              }
+            });
+          } else {
+            console.error("Unsplash request failed:", imageResponse.status);
+          }
+        } catch (imageError) {
+          console.error("Unsplash image search failed:", imageError);
+        }
+      }
+
+      // Step 5: Display the completed recommendations.
       setRecommendations(results);
       setSubmitted(true);
     } catch (err) {
       console.error("Gift generation error:", err);
+
       setError(
         err.message || "Unable to generate gift ideas. Please try again."
       );
@@ -175,6 +351,7 @@ export default function GiftGenerator() {
     setSubmitted(false);
     setError("");
     setIsLoading(false);
+    setLoadingMessageIndex(0);
 
     setFormData({
       recipient: "",
@@ -344,7 +521,7 @@ export default function GiftGenerator() {
           >
             {isLoading ? (
               <>
-                Finding thoughtful gifts...
+                Finding your gifts...
                 <LoaderCircle size={19} className="animate-spin" />
               </>
             ) : (
@@ -358,6 +535,46 @@ export default function GiftGenerator() {
               </>
             )}
           </button>
+
+          {isLoading && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="overflow-hidden rounded-2xl border border-[#e8e6d8] bg-[#f7f8f1] p-6 text-center"
+            >
+              <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#e8eee4]">
+                <div className="absolute inset-0 animate-ping rounded-full border border-[#b38a43]/30" />
+
+                <Sparkles
+                  size={30}
+                  className="animate-pulse text-[#b38a43]"
+                />
+              </div>
+
+              <p
+                key={loadingMessageIndex}
+                className="text-base font-semibold text-[#183b2b]"
+              >
+                {loadingMessages[loadingMessageIndex]}
+              </p>
+
+              <p className="mt-2 text-sm text-[#718074]">
+                A little Christmas magic is on its way.
+              </p>
+
+              <div className="mt-5 flex justify-center gap-1.5">
+                {[0, 1, 2].map((dot) => (
+                  <span
+                    key={dot}
+                    className="h-2 w-2 animate-bounce rounded-full bg-[#b38a43]"
+                    style={{
+                      animationDelay: `${dot * 150}ms`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {error && (
             <p
@@ -399,9 +616,35 @@ export default function GiftGenerator() {
                         alt={gift.name}
                         fill
                         sizes="(max-width: 640px) 100vw, 50vw"
+                        unoptimized={gift.image.startsWith(
+                          "https://images.unsplash.com/"
+                        )}
                         className="object-cover"
                       />
                     </div>
+
+                    {gift.photographer && (
+                      <p className="bg-[#fdfcf8] px-4 py-2 text-xs text-[#718074]">
+                        Photo by{" "}
+                        <a
+                          href={gift.photographerUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold underline"
+                        >
+                          {gift.photographer}
+                        </a>{" "}
+                        on{" "}
+                        <a
+                          href={gift.unsplashUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold underline"
+                        >
+                          Unsplash
+                        </a>
+                      </p>
+                    )}
 
                     <div className="p-6">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#b38a43]">

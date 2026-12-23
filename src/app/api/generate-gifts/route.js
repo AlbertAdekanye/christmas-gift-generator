@@ -19,45 +19,46 @@ const ratelimit = new Ratelimit({
   prefix: "merrymade:gift-generation",
 });
 
-// Retry temporary Gemini errors
-async function generateWithRetry(prompt, maxRetries = 3) {
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await ai.models.generateContent({
-        model: "gemini-3.8-flash",
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.7,
-        },
-      });
-    } catch (error) {
-      const status = error.status || error.code;
+// Generate gifts using Gemini Flash-Lite
+async function generateWithRetry(prompt) {
+  const startTime = Date.now();
 
-      const isTemporaryError = [429, 500, 502, 503, 504].includes(
-        Number(status)
-      );
+  try {
+    console.log("Starting Gemini Flash-Lite...");
 
-      if (!isTemporaryError || attempt === maxRetries) {
-        throw error;
-      }
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash-lite",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        temperature: 0.7,
+        maxOutputTokens: 1200,
+        abortSignal: AbortSignal.timeout(25000),
+      },
+    });
 
-      const delay = 1000 * 2 ** attempt;
+    console.log(
+      `Gemini completed in ${Date.now() - startTime}ms`
+    );
 
-      console.log(
-        `Gemini temporarily unavailable. Retry ${attempt + 1}/${maxRetries} in ${delay}ms.`
-      );
+    return response;
+  } catch (error) {
+    console.error(
+      `Gemini failed after ${Date.now() - startTime}ms:`,
+      error.message
+    );
 
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
+    throw error;
   }
 }
 
 export async function POST(request) {
   try {
+    // Read user information
     const { recipient, age, relationship, interests, budget } =
       await request.json();
 
+    // Validate required fields
     if (!recipient || !age || !relationship || !interests || !budget) {
       return NextResponse.json(
         { error: "Please provide all required details." },
@@ -65,13 +66,13 @@ export async function POST(request) {
       );
     }
 
-    // Identify the visitor by IP address
+    // Identify visitor by IP address
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
       "unknown";
 
-    // Check the visitor's request limit
+    // Apply rate limiting
     const { success, limit, remaining, reset } =
       await ratelimit.limit(ip);
 
@@ -97,37 +98,49 @@ export async function POST(request) {
       );
     }
 
+    // Create a concise prompt
     const prompt = `
-      You are MerryMade, a thoughtful Christmas gift recommendation assistant.
+You are MerryMade, a creative Christmas gift recommendation assistant.
 
-      Recommend 5 creative and realistic Christmas gifts based on:
+Recommend 5 thoughtful, realistic gifts based on:
 
-      Recipient: ${recipient}
-      Age: ${age}
-      Relationship: ${relationship}
-      Interests: ${interests}
-      Budget: ${budget}
+Recipient: ${recipient}
+Age: ${age}
+Relationship: ${relationship}
+Interests: ${interests}
+Budget: ${budget}
 
-      The budget is in Nigerian Naira (NGN).
-      Keep every recommendation within the budget.
+The budget is in Nigerian Naira (NGN).
+Keep all recommendations within the budget.
 
-      Return ONLY valid JSON in this exact structure:
-      {
-        "recommendations": [
-          {
-            "name": "Gift name",
-            "description": "Why this gift is suitable",
-            "estimatedPrice": 15000,
-            "reason": "Why the recipient would appreciate it"
-          }
-        ]
-      }
+Return ONLY valid JSON in this format:
+{
+  "recommendations": [
+    {
+      "name": "Gift name",
+      "description": "Short gift description",
+      "estimatedPrice": 15000,
+      "reason": "Why the recipient would appreciate it"
+    }
+  ]
+}
 
-      Use realistic estimated prices in Nigerian Naira.
-    `;
+Use realistic Nigerian prices.
+Keep descriptions and reasons concise.
+`;
 
+    // Generate recommendations
     const response = await generateWithRetry(prompt);
+
+    // Parse Gemini response
     const result = JSON.parse(response.text);
+
+    if (
+      !Array.isArray(result.recommendations) ||
+      result.recommendations.length === 0
+    ) {
+      throw new Error("Gemini returned invalid recommendations.");
+    }
 
     return NextResponse.json(result, {
       headers: {
@@ -138,8 +151,23 @@ export async function POST(request) {
   } catch (error) {
     console.error("Gift generation API error:", error);
 
+    // Handle timeout
+    if (
+      error.name === "TimeoutError" ||
+      error.name === "AbortError"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Gift generation is taking too long. Please try again.",
+        },
+        { status: 504 }
+      );
+    }
+
     const status = Number(error.status || error.code);
 
+    // Handle temporary Gemini errors
     if ([429, 500, 502, 503, 504].includes(status)) {
       return NextResponse.json(
         {
@@ -151,7 +179,10 @@ export async function POST(request) {
     }
 
     return NextResponse.json(
-      { error: "Unable to generate gift recommendations. Please try again." },
+      {
+        error:
+          "Unable to generate gift recommendations. Please try again.",
+      },
       { status: 500 }
     );
   }
